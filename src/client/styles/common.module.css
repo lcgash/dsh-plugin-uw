@@ -222,18 +222,31 @@
   font-size: 12px;
 }
 
+/* Full-viewport layer: it blocks background clicks everywhere, including the
+   desktop caption band, while the painted mask below skips that band. */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: var(--dsw-alias-bg-mask-1);
-  backdrop-filter: var(--dsw-mask-blur);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* Painted mask: desktop shells own the caption strip (Windows minimize /
+   maximize / close), so the dim layer starts below it exactly like the
+   shell's own modal mask. `--dsh-frame-chrome-top` is 0px in a fullscreen
+   window and in a plain browser. */
+.overlayMask {
+  position: absolute;
+  inset: var(--dsh-frame-chrome-top, 0px) 0 0;
+  background: var(--dsw-alias-bg-mask-1);
+  backdrop-filter: var(--dsw-mask-blur);
+}
+
 .dialog {
+  position: relative;
+  z-index: 1;
   background: var(--dsw-alias-bg-layer-2);
   box-shadow: var(--dsw-shadow-lv3);
   border-radius: 16px;

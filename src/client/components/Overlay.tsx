@@ -213,7 +213,10 @@ export function Overlay(_props: OverlayProps): ReturnType<typeof h> | null {
 
   // ---- members view ----
   if (memberView) {
-    return h('div', { className: css.overlay, onClick: close },
+    return h('div', { className: css.overlay, role: 'presentation' },
+      // Only the painted mask dismisses; the desktop caption band above it
+      // reads as window chrome, so a click there must not drop the form.
+      h('div', { className: css.overlayMask, onClick: close }),
       h('div', {
         className: css.dialog,
         style: { width: 'min(460px, 92vw)' },
@@ -321,7 +324,10 @@ export function Overlay(_props: OverlayProps): ReturnType<typeof h> | null {
   const title = unionStore.mode === 'quick' ? tt('overlay.title.upgrade') : tt('overlay.title.new')
   const submitLabel = unionStore.mode === 'quick' ? tt('overlay.upgrade') : tt('overlay.create')
 
-  return h('div', { className: css.overlay, onClick: close },
+  return h('div', { className: css.overlay, role: 'presentation' },
+    // Only the painted mask dismisses; the desktop caption band above it
+    // reads as window chrome, so a click there must not drop the form.
+    h('div', { className: css.overlayMask, onClick: close }),
     h('div', { className: css.dialog, onClick: (ev: { stopPropagation: () => void }) => ev.stopPropagation() },
       h('div', { className: css.dialogHeader },
         h('div', { className: css.dialogTitle }, title),

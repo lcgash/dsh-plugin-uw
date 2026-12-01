@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FileEntry, Union } from '../../protocol.ts'
 import { baseName as pathBaseName } from '../../path-utils.ts'
 import { runtime } from '../runtime.ts'
+import { tt } from '../translate.ts'
 import { unionStore, useUnionStore } from '../store.ts'
 
 /** One tree node: a directory that can be expanded to show its children. */
@@ -248,7 +249,15 @@ export function RightFilePanel(): ReturnType<typeof h> | null {
   return h('div', {
     style: {
       position: 'fixed',
-      top: 0, right: 0, bottom: 0,
+      // Desktop shells draw their own caption strip over the web view:
+      // Windows keeps minimize/maximize/close at the top-right and macOS
+      // keeps the traffic lights in a top band. The frame publishes that band
+      // as `--dsh-frame-chrome-top` (0px in a fullscreen window and in a plain
+      // browser), so the panel starts below it instead of under the window
+      // controls — its own ✕ otherwise overlaps the shell's close button.
+      top: 'var(--dsh-frame-chrome-top, 0px)',
+      right: 0,
+      bottom: 0,
       width: '300px',
       zIndex: 800,
       background: 'var(--dsw-alias-bg-base, #fff)',
@@ -290,14 +299,27 @@ export function RightFilePanel(): ReturnType<typeof h> | null {
           cursor: 'pointer',
           color: 'var(--dsw-alias-label-secondary, #666)',
           fontSize: '16px',
-          padding: '2px 8px',
+          padding: '4px 8px', // 24px hit box, matching the header icon seats
           borderRadius: '4px',
           flex: 'none',
           lineHeight: 1,
           opacity: 0.6,
+          transition: 'background 0.15s ease, opacity 0.15s ease',
+        },
+        // A visible hover state and a localized accessible name keep this
+        // control distinct from the desktop window's own close button that
+        // sits just above it in the caption band.
+        onMouseEnter: (e: { currentTarget: HTMLElement }) => {
+          e.currentTarget.style.background = 'var(--dsw-alias-interactive-bg-hover)'
+          e.currentTarget.style.opacity = '1'
+        },
+        onMouseLeave: (e: { currentTarget: HTMLElement }) => {
+          e.currentTarget.style.background = 'none'
+          e.currentTarget.style.opacity = '0.6'
         },
         onClick: () => unionStore.closeFiles(),
-        title: 'Close',
+        title: tt('overlay.close'),
+        'aria-label': tt('overlay.close'),
       }, '✕'),
     ),
     // File tree content

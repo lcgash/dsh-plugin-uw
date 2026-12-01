@@ -1,11 +1,12 @@
 /**
  * The right-hand file listing panel. Fixed to the viewport right edge,
- * stacked below the header bar, above the conversation gutter.
+ * stacked below the window caption band (desktop shells), above the
+ * conversation gutter.
  */
 
 .panel {
   position: fixed;
-  top: 0;
+  top: var(--dsh-frame-chrome-top, 0px);
   right: 0;
   bottom: 0;
   width: min(360px, 85vw);
