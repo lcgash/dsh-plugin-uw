@@ -43,7 +43,7 @@ Mount just one directory and the AI is blind to the others — the task simply f
   - **Workspaces**: create, rename, delete unions and manage members.
   - **Files**: browse member directories in a tree view (lazy-loaded, recursive expansion).
 - **Quick upgrade** — Upgrade an existing session via the `/uw` command or the header button.
-- **Persistent storage** — Union definitions survive restart (`~/.dsh/union-workspaces.json`).
+- **Persistent storage** — Union definitions survive restart (`~/.dsh/union-workspaces.json`, or `$DSH_HOME/union-workspaces.json` when `DSH_HOME` is set; data in the legacy location is migrated on first start).
 - **Auto-match** — Sessions opened from the sidebar are auto-matched to a union by workspace title.
 - **Member directory tools** — The plugin registers `uw_read`, `uw_write`, `uw_edit`, `uw_delete`, and `uw_move` tools for reading, writing, deleting, and moving files in member directories, bypassing the sandbox single-root restriction. All member directories are readable, writable, deletable, and movable.
 - **@mention** — Type `@` in the chat input to search files from all member directories, making it easy to reference files across the union.
@@ -118,7 +118,7 @@ npm run typecheck
 
 ## Architecture
 
-- **Host half** (`src/index.ts`) — runs in the DSH Node.js process, owns the union store (`~/.dsh/union-workspaces.json`), serves `/api/dsh-union-workspace/*` routes, and applies permission presets on session start.
+- **Host half** (`src/index.ts`) — runs in the DSH Node.js process, owns the union store (`~/.dsh/union-workspaces.json`, or `$DSH_HOME/union-workspaces.json`), serves `/api/dsh-union-workspace/*` routes, and applies permission presets on session start.
 - **Client half** (`src/client/index.ts`) — runs in the web GUI, registers locale dictionaries, settings section, conversation header badge/buttons, the `/uw` command, and mounts the overlay dialog and files panel via DOM injection.
 - **Routes** (`src/routes.ts`) — REST API endpoints for listing, syncing, marking, and browsing union workspaces.
 - **Tools** (`src/tools.ts`) — Registers the `uw_read`, `uw_write`, `uw_edit`, `uw_delete`, and `uw_move` model tools for reading, writing, deleting, and moving member directory files, bypassing the sandbox single-root restriction.

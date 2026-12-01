@@ -22,7 +22,7 @@ import { buildUnionRoutes } from './routes.ts'
 import { UnionStoreBackend } from './store.ts'
 import { applyUnionTools } from './tools.ts'
 import { mountOnce } from './mount-once.ts'
-import type { FileSystem, PermissionPresetService, ShellExecutor } from './host-types.ts'
+import type { FileSystem, PermissionPresetService } from './host-types.ts'
 
 /** Stable cordis plugin name. */
 export const name = 'union-workspace'
@@ -69,17 +69,18 @@ function applyImpl(ctx: Context, config?: Config): void {
     enabled: config?.enabled ?? true,
   })
 
-  // Resolve optional services at runtime (types not published to npm).
+  // Resolve optional services at runtime (types not published to npm). The
+  // shell service is no longer needed: the store path resolves through Node's
+  // OS home APIs instead of probing `$HOME` with a POSIX-only shell command.
   const fs = ctx.get('fs') as FileSystem | undefined
-  const shell = ctx.get('shell') as ShellExecutor | undefined
   const permissionPresets = ctx.get('permissionPresets') as PermissionPresetService | undefined
 
-  if (!fs || !shell) {
-    console.error('[union-workspace] required services fs/shell not available')
+  if (!fs) {
+    console.error('[union-workspace] required service fs not available')
     return
   }
 
-  const store = new UnionStoreBackend(fs, shell)
+  const store = new UnionStoreBackend(fs)
   void store.discoverStorePath().then(() => store.load()).catch((error) => {
     console.error('[union-workspace] init failed:', String(error))
   })

@@ -43,7 +43,7 @@
   - **工作区**：创建、删除、修改联合工作区，以及成员目录管理。
   - **文件浏览**：以树形结构浏览成员目录（懒加载，支持递归展开）。
 - **快速升级** — 已有会话可通过 `/uw` 命令升级为联合工作区，或从会话头部按钮打开创建面板。
-- **持久化存储** — 联合工作区定义保存在 `~/.dsh/union-workspaces.json`，重启后依然有效。
+- **持久化存储** — 联合工作区定义保存在 `~/.dsh/union-workspaces.json`（设置了 `DSH_HOME` 时保存在 `$DSH_HOME/union-workspaces.json`，旧位置的数据会自动迁移过去），重启后依然有效。
 - **自动匹配** — 在侧边栏打开的工作区如果标题匹配某个联合工作区，自动标记为该联合工作区。
 - **成员目录工具** — 注册了 `uw_read`、`uw_write`、`uw_edit`、`uw_delete`、`uw_move` 五个工具，AI 助手可直接通过成员目录路径读写、删除、移动文件，不受沙箱限制。所有成员目录均可读写、删除、移动。
 - **@ 提及** — 聊天框输入 `@` 会自动搜索所有成员目录的文件，方便快速引用。
@@ -118,7 +118,7 @@ npm run typecheck
 
 ## 架构
 
-- **Host 端**（`src/index.ts`）— 运行在 DSH Node.js 进程中，持有联合工作区存储（`~/.dsh/union-workspaces.json`），提供 `/api/dsh-union-workspace/*` 路由，并在会话启动时应用权限预设。
+- **Host 端**（`src/index.ts`）— 运行在 DSH Node.js 进程中，持有联合工作区存储（`~/.dsh/union-workspaces.json`，或 `$DSH_HOME/union-workspaces.json`），提供 `/api/dsh-union-workspace/*` 路由，并在会话启动时应用权限预设。
 - **Client 端**（`src/client/index.ts`）— 运行在 Web GUI 中，注册本地化字典、设置页面、会话头部按钮、`/uw` 命令，并通过 DOM 注入挂载覆盖层和文件面板。
 - **路由**（`src/routes.ts`）— REST API 端点，用于列出、同步、标记和浏览联合工作区。
 - **工具**（`src/tools.ts`）— 注册 `uw_read`、`uw_write`、`uw_edit`、`uw_delete`、`uw_move` 五个模型工具，用于读写、删除、移动成员目录文件，绕过沙箱的单根限制。

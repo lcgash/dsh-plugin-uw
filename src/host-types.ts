@@ -1,6 +1,6 @@
 /**
  * Local type declarations for host services that are available at runtime
- * but not published to npm (dsh-fs, dsh-shell, dsh-permission-presets).
+ * but not published to npm (dsh-fs, dsh-permission-presets).
  * These are used in the host half of the plugin.
  */
 
@@ -50,45 +50,6 @@ export interface FsEditOutcome {
   version: string
   before: string
   after: string
-}
-
-/** Minimal ShellExecutor interface. */
-export interface ShellExecutor {
-  resolve(request: { command: string }): ShellExecSpec
-  execute(spec: ShellExecSpec): Promise<ShellExecution>
-}
-
-/**
- * The handle `execute` returns. The foreground projection is `result()`;
- * DSH 0.1.7 replaced the former `shell.run(spec)` one-shot with
- * `execute(spec)` plus this `result()` await.
- */
-export interface ShellExecution {
-  result(): Promise<ShellRunResult>
-}
-
-export interface ShellExecSpec {
-  command: string
-  workdir: string
-  timeoutMs: number
-  stdoutMaxBytes: number
-  sandboxPolicy: unknown
-}
-
-export interface CollectedOutput {
-  text: string
-  truncated: boolean
-  spillPath?: string
-}
-
-export interface ShellRunResult {
-  exitCode: number | null
-  signal: string | null
-  timedOut: boolean
-  aborted: boolean
-  timeoutMs: number
-  stdout: CollectedOutput
-  stderr: CollectedOutput
 }
 
 /** Minimal PermissionPresetService interface. */
